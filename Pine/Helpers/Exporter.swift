@@ -8,7 +8,6 @@
 
 import Cocoa
 import WebKit
-import cmark_gfm_swift
 
 /// A protocol that various exporters can conform to
 /// Must provide a filetype and generic method used to export
@@ -97,7 +96,7 @@ struct LatexExporter: Exportable {
     // We expect the view to be a text view
     let markdownTextView = view as! NSTextView
 
-    if let l = Node(
+    if let l = MarkdownDocument(
       markdown: markdownTextView.string,
       options: preferences.markdownOptions,
       extensions: preferences.markdownExtensions
@@ -129,7 +128,7 @@ struct XMLExporter: Exportable {
     let markdownTextView = view as! NSTextView
 
     guard
-      let xml = Node(
+      let xml = MarkdownDocument(
         markdown: markdownTextView.string,
         options: preferences.markdownOptions,
         extensions: preferences.markdownExtensions

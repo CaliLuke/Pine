@@ -9,7 +9,6 @@
 import Cocoa
 import WebKit
 import Highlightr
-import cmark_gfm_swift
 
 let MARKDOWN_SYNTAX = "Markdown"
 
@@ -232,7 +231,7 @@ class MarkdownViewController: NSViewController, NSTextViewDelegate, HighlightDel
     let markdownText = markdownTextView.string.replacingOccurrences(of: "\\", with: "\\\\")
 
     DispatchQueue.global(qos: .userInitiated).async {
-      if let parsed = Node(
+      if let parsed = MarkdownDocument(
         markdown: markdownText,
         options: preferences.markdownOptions,
         extensions: preferences.markdownExtensions
