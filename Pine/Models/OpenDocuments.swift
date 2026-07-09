@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class OpenDocuments {
+@MainActor final class OpenDocuments {
 
   static let shared = OpenDocuments()
   fileprivate var documents: [FileSystemItem]
@@ -51,4 +51,4 @@ final class OpenDocuments {
 
 }
 
-let openDocuments = OpenDocuments.shared
+@MainActor let openDocuments = OpenDocuments.shared

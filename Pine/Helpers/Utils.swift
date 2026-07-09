@@ -9,6 +9,19 @@
 import Cocoa
 import Foundation
 
+// UserDefaults is documented thread-safe
+nonisolated(unsafe) let defaults = UserDefaults.standard
+
+/// A box for passing a non-Sendable value across an isolation boundary.
+/// The user of the box is responsible for ensuring the value is accessed safely.
+struct UncheckedSendable<T>: @unchecked Sendable {
+  let value: T
+
+  init(_ value: T) {
+    self.value = value
+  }
+}
+
 class Utils {
 
   /// The current main window controller of the application

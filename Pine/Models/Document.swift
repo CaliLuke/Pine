@@ -23,23 +23,21 @@ class Document: NSDocument {
 
   // Handles whether to autosave the document
   override class var autosavesInPlace: Bool {
-    return preferences[.autosaveDocument]
+    // NSDocument consults this on the main thread
+    return MainActor.assumeIsolated { preferences[.autosaveDocument] }
   }
 
-  // Handles changes from another application
-  override func presentedItemDidChange() {
-    guard fileContentsDidChange() else { return }
+  // Handles changes from another application.
+  // NSFileCoordinator calls this on a background queue, so hop to the
+  // main actor before touching document state
+  nonisolated override func presentedItemDidChange() {
+    Task { @MainActor in
+      guard self.fileContentsDidChange() else { return }
 
-    if !self.isDocumentEdited {
-      DispatchQueue.main.async {
+      if !self.isDocumentEdited {
         self.reloadFromFile()
       }
     }
-  }
-
-  // Can read document on a background thread
-  override class func canConcurrentlyReadDocuments(ofType: String) -> Bool {
-    return true
   }
 
   // Creates a new window controller with the document being opened

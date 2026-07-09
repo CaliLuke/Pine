@@ -9,7 +9,7 @@
 import Cocoa
 import Foundation
 
-class HTML {
+@MainActor class HTML {
 
   static let shared = HTML()
 
@@ -127,4 +127,4 @@ class HTML {
 
 }
 
-let html = HTML.shared
+@MainActor let html = HTML.shared

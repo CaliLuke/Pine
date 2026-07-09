@@ -49,7 +49,7 @@ extension PreferenceKeys {
   static let markdownAutocomplete = PreferenceKey<Bool>("markdownAutocomplete", defaultValue: false)
 }
 
-class Preferences {
+@MainActor class Preferences {
   static let shared = Preferences()
 
   private init() {
@@ -180,4 +180,4 @@ class Preferences {
 
 }
 
-let preferences = Preferences.shared
+@MainActor let preferences = Preferences.shared

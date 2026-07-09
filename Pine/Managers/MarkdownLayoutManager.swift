@@ -37,7 +37,9 @@ final class MarkdownLayoutManager: NSLayoutManager {
   }
 
   public func fontDidUpdate() {
-    self.baselineOffset = self.defaultBaselineOffset(for: preferences.font)
+    // NSTextView drives this layout manager exclusively on the main thread
+    let font = MainActor.assumeIsolated { UncheckedSendable(preferences.font) }.value
+    self.baselineOffset = self.defaultBaselineOffset(for: font)
     self.invisibleLines = self.generateInvisibleLines()
   }
 
@@ -49,10 +51,11 @@ final class MarkdownLayoutManager: NSLayoutManager {
   }
 
   private func generateInvisibleLines() -> InvisibleLines {
+    let font = MainActor.assumeIsolated { UncheckedSendable(preferences.font) }.value
     return InvisibleLines(
-      space: self.invisibleLine(.space, font: preferences.font),
-      tab: self.invisibleLine(.tab, font: preferences.font),
-      newLine: self.invisibleLine(.newLine, font: preferences.font)
+      space: self.invisibleLine(.space, font: font),
+      tab: self.invisibleLine(.tab, font: font),
+      newLine: self.invisibleLine(.newLine, font: font)
     )
   }
 
@@ -77,7 +80,7 @@ final class MarkdownLayoutManager: NSLayoutManager {
 
     let context = currentContext.cgContext
 
-    if preferences[.showInvisibles] {
+    if MainActor.assumeIsolated({ preferences[.showInvisibles] }) {
       if currentContext.isFlipped {
         context.textMatrix = CGAffineTransform(scaleX: 1.0, y: -1.0)
       }

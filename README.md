@@ -1,6 +1,6 @@
 # Pine
 
-[![Swift 5](https://img.shields.io/badge/swift-5-orange.svg?style=flat)](https://github.com/apple/swift)
+[![Swift 6](https://img.shields.io/badge/swift-6-orange.svg?style=flat)](https://github.com/apple/swift)
 [![Platform](http://img.shields.io/badge/platform-macOS%2011%2B-red.svg?style=flat)](https://developer.apple.com/macos/)
 [![Apple Silicon](https://img.shields.io/badge/apple%20silicon-native-blue.svg?style=flat)](https://support.apple.com/en-us/116943)
 [`简体中文`](./README_zh.md)
@@ -20,6 +20,7 @@ This is a modernized fork of [lukakerr/pine](https://github.com/lukakerr/pine) t
 
 - Dependencies moved from CocoaPods (vendored, unmaintained forks) to Swift Package Manager, using [apple/swift-cmark](https://github.com/apple/swift-cmark) for markdown and [raspu/Highlightr](https://github.com/raspu/Highlightr) for syntax highlighting
 - The GitHub-style `:emoji:`, `@mention` and `[[wikilink]]` extensions are reimplemented in Swift on top of cmark-gfm
+- Migrated to Swift 6 language mode with strict concurrency checking
 - Deployment target raised to macOS 11
 
 All credit for Pine itself goes to [Luka Kerr](https://github.com/lukakerr) and the original contributors.

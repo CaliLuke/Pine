@@ -13,7 +13,7 @@ enum ThemeKeys {
   static let syntax = "syntax"
 }
 
-class Theme {
+@MainActor class Theme {
   static let shared = Theme()
 
   // Default theme is github-gist
@@ -53,4 +53,4 @@ class Theme {
 
 }
 
-let theme = Theme.shared
+@MainActor let theme = Theme.shared

@@ -13,7 +13,7 @@ import Foundation
 import cmark_gfm
 import cmark_gfm_extensions
 
-public struct MarkdownOption: OptionSet {
+public struct MarkdownOption: OptionSet, Sendable {
   public let rawValue: Int32
 
   public init(rawValue: Int32) {
@@ -23,7 +23,7 @@ public struct MarkdownOption: OptionSet {
   public static let footnotes = MarkdownOption(rawValue: CMARK_OPT_FOOTNOTES)
 }
 
-public enum MarkdownExtension: CaseIterable {
+public enum MarkdownExtension: CaseIterable, Sendable {
   case emoji, table, mention, checkbox, wikilink, autolink, strikethrough
 
   /// The cmark-gfm syntax extension implementing this extension natively,

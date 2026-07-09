@@ -12,7 +12,9 @@ import Highlightr
 
 let MARKDOWN_SYNTAX = "Markdown"
 
-class MarkdownViewController: NSViewController, NSTextViewDelegate, HighlightDelegate {
+// @preconcurrency: Highlightr always calls the delegate on the main queue,
+// but its protocol predates concurrency annotations
+class MarkdownViewController: NSViewController, NSTextViewDelegate, @preconcurrency HighlightDelegate {
 
   public var markdownTextView: MarkdownTextView!
   public var textStorage: CodeAttributedString!
@@ -204,19 +206,27 @@ class MarkdownViewController: NSViewController, NSTextViewDelegate, HighlightDel
 
     let markdownText = markdownTextView.string
 
-    DispatchQueue.global(qos: .userInitiated).async {
-      guard
-        let highlightedCode = self.textStorage.highlightr.highlight(markdownText, as: MARKDOWN_SYNTAX)
-      else { return }
+    // Highlightr isn't Sendable; highlighting off the main actor matches the
+    // library's own internal usage of a shared instance across queues
+    let highlightr = UncheckedSendable(textStorage.highlightr)
 
-      DispatchQueue.main.async {
-        let selectedRange = self.markdownTextView.selectedRange()
-        self.textStorage.beginEditing()
-        self.textStorage.setAttributedString(highlightedCode)
-        self.textStorage.endEditing()
-        self.markdownTextView.setSelectedRange(selectedRange)
-      }
+    Task {
+      guard let highlighted = await Self.highlight(markdownText, using: highlightr) else { return }
+
+      let selectedRange = self.markdownTextView.selectedRange()
+      self.textStorage.beginEditing()
+      self.textStorage.setAttributedString(highlighted.value)
+      self.textStorage.endEditing()
+      self.markdownTextView.setSelectedRange(selectedRange)
     }
+  }
+
+  private nonisolated static func highlight(
+    _ text: String,
+    using highlightr: UncheckedSendable<Highlightr>
+  ) async -> UncheckedSendable<NSAttributedString>? {
+    guard let highlighted = highlightr.value.highlight(text, as: MARKDOWN_SYNTAX) else { return nil }
+    return UncheckedSendable(highlighted)
   }
 
   /// Parse the markdownTextView contents into HTML and load it into the webview
@@ -230,28 +240,37 @@ class MarkdownViewController: NSViewController, NSTextViewDelegate, HighlightDel
     // Don't escape a double backslash
     let markdownText = markdownTextView.string.replacingOccurrences(of: "\\", with: "\\\\")
 
-    DispatchQueue.global(qos: .userInitiated).async {
-      if let parsed = MarkdownDocument(
-        markdown: markdownText,
-        options: preferences.markdownOptions,
-        extensions: preferences.markdownExtensions
-      )?.html {
-        DispatchQueue.main.async {
-          self.previewViewController?.captureScroll {
-            let doc = self.windowController?.document as? Document
-            let fileURL = doc?.fileURL ?? URL(fileURLWithPath: "/")
+    let options = preferences.markdownOptions
+    let extensions = preferences.markdownExtensions
 
-            let styledHTML = html.getHTML(
-              with: parsed,
-              direction: self.markdownTextView.baseWritingDirection
-            )
+    Task {
+      guard let parsed = await Self.renderHTML(
+        markdownText,
+        options: options,
+        extensions: extensions
+      ) else { return }
 
-            self.previewViewController?.setPermissions(for: fileURL)
-            self.previewViewController?.setContent(with: styledHTML)
-          }
-        }
+      self.previewViewController?.captureScroll {
+        let doc = self.windowController?.document as? Document
+        let fileURL = doc?.fileURL ?? URL(fileURLWithPath: "/")
+
+        let styledHTML = html.getHTML(
+          with: parsed,
+          direction: self.markdownTextView.baseWritingDirection
+        )
+
+        self.previewViewController?.setPermissions(for: fileURL)
+        self.previewViewController?.setContent(with: styledHTML)
       }
     }
+  }
+
+  private nonisolated static func renderHTML(
+    _ markdown: String,
+    options: [MarkdownOption],
+    extensions: [MarkdownExtension]
+  ) async -> String? {
+    return MarkdownDocument(markdown: markdown, options: options, extensions: extensions)?.html
   }
 
   /// Whenever typing attributes in the text view are changed, regenerate the preview

@@ -8,9 +8,8 @@
 
 import Cocoa
 
-let defaults = UserDefaults.standard
-
-@NSApplicationMain
+@main
+@MainActor
 class AppDelegate: NSObject, NSApplicationDelegate {
 
   var splashScreenWindowController: SplashScreenWindowController! = nil
@@ -90,29 +89,26 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         isDirectory: &isDirectory
         ) else { continue }
 
-      DispatchQueue.global(qos: .userInitiated).async {
-        let parent = FileSystemItem.createParents(url: file)
-        let newItem = FileSystemItem(path: file.absoluteString, parent: parent)
+      // FileSystemItem construction is cheap: directory children load lazily
+      let parent = FileSystemItem.createParents(url: file)
+      let newItem = FileSystemItem(path: file.absoluteString, parent: parent)
 
-        DispatchQueue.main.async {
-          openDocuments.addDocument(newItem)
+      openDocuments.addDocument(newItem)
 
-          // Don't have a window open
-          if NSApp.keyWindow == nil {
-            DocumentController.shared.newDocument(self)
-          }
+      // Don't have a window open
+      if NSApp.keyWindow == nil {
+        DocumentController.shared.newDocument(self)
+      }
 
-          if isDirectory.boolValue {
-            self.keyWindowController?.syncWindowSidebars()
-          } else {
-            DocumentController.shared.openDocument(
-              withContentsOf: file,
-              display: true,
-              completionHandler: { _, _, _  in
-                Utils.getCurrentMainWindowController()?.window?.makeKeyAndOrderFront(nil)
-            })
-          }
-        }
+      if isDirectory.boolValue {
+        self.keyWindowController?.syncWindowSidebars()
+      } else {
+        DocumentController.shared.openDocument(
+          withContentsOf: file,
+          display: true,
+          completionHandler: { _, _, _  in
+            Utils.getCurrentMainWindowController()?.window?.makeKeyAndOrderFront(nil)
+        })
       }
     }
   }

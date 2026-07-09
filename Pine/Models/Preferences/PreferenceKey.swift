@@ -8,11 +8,13 @@
 
 import Foundation
 
-public class PreferenceKeys {
+// Immutable once created; @unchecked because the compiler can't verify
+// Sendable through the non-final class hierarchy
+public class PreferenceKeys: @unchecked Sendable {
   fileprivate init() {}
 }
 
-public class PreferenceKey<T>: PreferenceKeys {
+public final class PreferenceKey<T: Sendable>: PreferenceKeys, @unchecked Sendable {
 
   public let key: String
   public let defaultValue: T

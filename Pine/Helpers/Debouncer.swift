@@ -8,7 +8,7 @@
 
 import Foundation
 
-class Debouncer: NSObject {
+@MainActor class Debouncer: NSObject {
 
   var callback: (() -> Void)
   var delay: Double

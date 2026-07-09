@@ -10,7 +10,7 @@ import Foundation
 
 extension String {
 
-  static var FilePrefix = "file://"
+  static let FilePrefix = "file://"
 
   subscript (i: Int) -> Character {
     return self[index(startIndex, offsetBy: i)]

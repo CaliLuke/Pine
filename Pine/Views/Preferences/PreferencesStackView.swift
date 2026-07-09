@@ -8,7 +8,7 @@
 
 import Cocoa
 
-protocol PreferenceStackView {
+@MainActor protocol PreferenceStackView {
 
   /// Get a list of views to be used for each section in the preference category
   func getViews() -> [NSView]

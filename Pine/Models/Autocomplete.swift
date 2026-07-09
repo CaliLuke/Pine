@@ -8,7 +8,7 @@
 
 import Foundation
 
-class Autocomplete {
+@MainActor class Autocomplete {
 
   static let shared = Autocomplete()
 
@@ -64,4 +64,4 @@ class Autocomplete {
 
 }
 
-let autocomplete = Autocomplete.shared
+@MainActor let autocomplete = Autocomplete.shared

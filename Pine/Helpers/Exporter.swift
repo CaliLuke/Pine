@@ -11,7 +11,7 @@ import WebKit
 
 /// A protocol that various exporters can conform to
 /// Must provide a filetype and generic method used to export
-protocol Exportable {
+@MainActor protocol Exportable {
 
   /// The type of file being exported
   static var filetype: String { get }
@@ -25,7 +25,7 @@ protocol Exportable {
 }
 
 struct PDFExporter: Exportable {
-  static var filetype = "pdf"
+  static let filetype = "pdf"
 
   static func export<T>(from view: T) {
     // We expect the view to be a markdown view where we can get the document and HTML
@@ -66,7 +66,7 @@ struct PDFExporter: Exportable {
 }
 
 struct HTMLExporter: Exportable {
-  static var filetype = "html"
+  static let filetype = "html"
 
   static func export<T>(from view: T) {
     // We expect the view to be a webview from which we can get HTML
@@ -90,7 +90,7 @@ struct HTMLExporter: Exportable {
 }
 
 struct LatexExporter: Exportable {
-  static var filetype = "tex"
+  static let filetype = "tex"
 
   static func export<T>(from view: T) {
     // We expect the view to be a text view
@@ -121,7 +121,7 @@ struct LatexExporter: Exportable {
 }
 
 struct XMLExporter: Exportable {
-  static var filetype = "xml"
+  static let filetype = "xml"
 
   static func export<T>(from view: T) {
     // We expect the view to be a text view
@@ -146,7 +146,7 @@ struct XMLExporter: Exportable {
 }
 
 struct TXTExporter: Exportable {
-  static var filetype = "txt"
+  static let filetype = "txt"
 
   static func export<T>(from view: T) {
     // We expect the view to be a text view
