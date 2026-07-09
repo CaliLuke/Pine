@@ -1,9 +1,8 @@
 # Pine
 
 [![Swift 5](https://img.shields.io/badge/swift-5-orange.svg?style=flat)](https://github.com/apple/swift)
-[![Platform](http://img.shields.io/badge/platform-macOS-red.svg?style=flat)](https://developer.apple.com/macos/)
-[![Github](http://img.shields.io/badge/github-lukakerr-green.svg?style=flat)](https://github.com/lukakerr)
-![Github All Releases](https://img.shields.io/github/downloads/lukakerr/pine/total.svg)
+[![Platform](http://img.shields.io/badge/platform-macOS%2011%2B-red.svg?style=flat)](https://developer.apple.com/macos/)
+[![Apple Silicon](https://img.shields.io/badge/apple%20silicon-native-blue.svg?style=flat)](https://support.apple.com/en-us/116943)
 [`简体中文`](./README_zh.md)
 
 <p align="center">
@@ -11,54 +10,49 @@
 </p>
 
 
-Pine is lightweight macOS markdown editor. It's currently a work in progress.
+Pine is a lightweight macOS markdown editor.
 
 It is a [document based application](https://developer.apple.com/document-based-apps), and aims to follow Apple's [Human Interface Guidelines](https://developer.apple.com/macos/human-interface-guidelines)
 
+### About this fork
+
+This is a modernized fork of [lukakerr/pine](https://github.com/lukakerr/pine) that runs natively on Apple Silicon — no Rosetta required:
+
+- Dependencies moved from CocoaPods (vendored, unmaintained forks) to Swift Package Manager, using [apple/swift-cmark](https://github.com/apple/swift-cmark) for markdown and [raspu/Highlightr](https://github.com/raspu/Highlightr) for syntax highlighting
+- The GitHub-style `:emoji:`, `@mention` and `[[wikilink]]` extensions are reimplemented in Swift on top of cmark-gfm
+- Deployment target raised to macOS 11
+
+All credit for Pine itself goes to [Luka Kerr](https://github.com/lukakerr) and the original contributors.
+
 ### Installing
 
-Pine is still in its very early stages, so if you encounter any bugs or have a feature request please raise an issue!
+There are no prebuilt releases of this fork — build it from source (see below), then copy `Pine.app` to `/Applications`.
 
-**Install via Homebrew**
-
-```bash
-$ brew tap lukakerr/things
-$ brew install pine
-```
-
-**Manual Download**
-
-Visit the [releases page](https://github.com/lukakerr/pine/releases) to download manually.
+The original project's Homebrew formula (`brew install lukakerr/things/pine`) installs the old Intel-only build and is not recommended on Apple Silicon.
 
 ### Uninstalling
 
-**Installed via Homebrew**
-
 ```bash
-$ brew remove pine
-```
-
-**Downloaded Manually**
-
-```
 $ rm -r /Applications/Pine.app ~/Library/Caches/io.github.lukakerr.pine
 ```
 
 ### Building
 
+Requires Xcode on macOS 11 or later. Dependencies are fetched automatically by Swift Package Manager on first build.
+
 **Make**
 
 ```bash
-$ git clone git@github.com:lukakerr/pine.git
-$ cd pine
+$ git clone https://github.com/CaliLuke/Pine.git
+$ cd Pine
 $ make
 ```
 
 **Xcode**
 
 ```bash
-$ git clone git@github.com:lukakerr/pine.git
-$ cd pine
+$ git clone https://github.com/CaliLuke/Pine.git
+$ cd Pine
 $ open Pine.xcworkspace
 ```
 
@@ -73,10 +67,6 @@ $ make test
 **Xcode**
 
 Hit <kbd>⌘</kbd> <kbd>U</kbd>
-
-### Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for details on how to contribute.
 
 ### Features
 
@@ -100,13 +90,6 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for details on how to contribute.
 - Enable/disable markdown extensions
 - Custom font
 - Word count
-
-### Todo
-
-- Add ability to edit preview `.css`
-- Improve sidebar
-  - Folder watching
-  - More actions in contextual menu
 
 ### Screenshots
 
